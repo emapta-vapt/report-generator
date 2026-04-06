@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VAPT Filename Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#0f172a; color:#e2e8f0; margin:0; }
+    .container { max-width:800px; margin:auto; padding:40px; }
+    .card { background:#1e293b; padding:25px; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.3); }
+    h1 { text-align:center; }
+    label { display:block; margin-top:15px; }
+    input, select { width:100%; padding:10px; margin-top:5px; border-radius:8px; border:none; }
+    button { margin-top:20px; padding:12px; width:100%; border:none; border-radius:10px; background:#38bdf8; color:#000; font-weight:bold; cursor:pointer; }
+    .output { margin-top:20px; padding:15px; background:#020617; border-radius:10px; font-family:monospace; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <h1>VAPT Filename Generator</h1>
+
+    <label>Date</label>
+    <input type="date" id="date">
+
+    <label>Type</label>
+    <select id="type">
+      <option value="S-VAPT">Scheduled / Regular VAPT</option>
+      <option value="R-VAPT">Random VAPT</option>
+      <option value="SE-VAPT">System Enhancement VAPT</option>
+      <option value="NP-VAPT">New Project VAPT</option>
+      <option value="RT">Red Teaming</option>
+    </select>
+
+    <label>System Name / Scope</label>
+    <input type="text" id="name" placeholder="e.g. HR Portal">
+
+    <div style="display:flex; align-items:center; gap:10px; margin-top:15px;">
+      <input type="checkbox" id="retest" style="width:auto;">
+      <label for="retest" style="margin:0;">Retest</label>
+    </div>
+
+    <label>Retest Count</label>
+    <input type="number" id="retestCount" value="1" min="1">
+
+    <button onclick="generate()">Generate Filename</button>
+
+    <div class="output" id="output">Your filename will appear here</div>
+  </div>
+</div>
+
+<script>
+function formatDate(dateStr) {
+  const d = new Date(dateStr);
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  return `${yyyy}${mm}${dd}`;
+}
+
+function generate() {
+  const date = document.getElementById('date').value;
+  const type = document.getElementById('type').value;
+  const name = document.getElementById('name').value.trim();
+  const isRetest = document.getElementById('retest').checked;
+  const count = document.getElementById('retestCount').value;
+
+  if (!date || !name) {
+    alert('Please fill all required fields');
+    return;
+  }
+
+  const formattedDate = formatDate(date);
+
+  let filename = '';
+
+  if (type === 'RT') {
+    filename = `${formattedDate}-RT-${name}`;
+  } else {
+    filename = `${formattedDate}-${type}-${name}`;
+  }
+
+  if (isRetest) {
+    filename += ` - Retest_${count}`;
+  }
+
+  document.getElementById('output').innerText = filename;
+}
+</script>
+
+</body>
+</html>
